@@ -9,6 +9,20 @@
   - (placeholder)
 
 - **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.3.5] - 2026-12-27
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
   - `createDefaultProcessingPlan` now rejects invalid asset IDs and freezes every step to prevent mutation.
 
 - **Security**
@@ -381,3 +395,4 @@
 [0.3.2]: https://github.com/Plasius-LTD/asset-processing/releases/tag/v0.3.2
 [0.3.3]: https://github.com/Plasius-LTD/asset-processing/releases/tag/v0.3.3
 [0.3.4]: https://github.com/Plasius-LTD/asset-processing/releases/tag/v0.3.4
+[0.3.5]: https://github.com/Plasius-LTD/asset-processing/releases/tag/v0.3.5
