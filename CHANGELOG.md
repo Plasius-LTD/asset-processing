@@ -9,7 +9,7 @@
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - `createDefaultProcessingPlan` now rejects invalid asset IDs and freezes every step to prevent mutation.
 
 - **Security**
   - (placeholder)

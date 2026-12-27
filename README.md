@@ -183,8 +183,12 @@ not evaluate remote state or execute converters.
 The operation vocabulary includes validation, conversion, CAD tessellation,
 texture optimization, LOD generation, collision-proxy generation, and runtime
 packaging. CAD tessellation is included only for STEP, IGES, and IFC sources;
-other plans omit that step. The legacy `createDefaultProcessingPlan` contract
-remains unchanged.
+other plans omit that step.
+
+`createDefaultProcessingPlan(assetId)` uses the same ID rules as the conversion
+planner below. It throws a `TypeError` for invalid IDs without coercing the input.
+The returned `gpu-shared` plan, its ordered list of seven required steps and
+each step are frozen. Copy a step before customizing it.
 
 ```ts
 import { createModelConversionProcessingPlan } from "@plasius/asset-processing";

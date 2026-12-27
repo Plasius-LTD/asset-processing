@@ -740,21 +740,28 @@ export function isMixamoFarmAdventureClipId(clipId: string): clipId is MixamoFar
   return (MIXAMO_FARM_ADVENTURE_CLIP_IDS as readonly string[]).includes(clipId);
 }
 
-export function createDefaultProcessingPlan(assetId: string): AssetProcessingPlan {
-  const steps: readonly AssetProcessingStep[] = Object.freeze([
-    { operation: "validate-gltf", required: true, description: "Validate glTF JSON, buffers, materials, and texture references." },
-    { operation: "normalize-scale", required: true, description: "Normalize bounds to the authored runtime scale contract." },
-    { operation: "normalize-origin", required: true, description: "Normalize model origin and forward/up orientation." },
-    { operation: "optimize-textures", required: true, description: "Validate and size texture assets for runtime budgets." },
-    { operation: "generate-lod", required: true, description: "Generate LOD artifacts or explicit LOD placeholders." },
-    { operation: "generate-collision-proxy", required: true, description: "Generate collision and interaction proxy artifacts." },
-    { operation: "package-runtime", required: true, description: "Assemble immutable runtime package and manifest inputs." },
-  ]);
+function isProcessingAssetId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
+}
 
+const DEFAULT_PROCESSING_STEPS: readonly AssetProcessingStep[] = Object.freeze([
+  Object.freeze({ operation: "validate-gltf", required: true, description: "Validate glTF JSON, buffers, materials, and texture references." }),
+  Object.freeze({ operation: "normalize-scale", required: true, description: "Normalize bounds to the authored runtime scale contract." }),
+  Object.freeze({ operation: "normalize-origin", required: true, description: "Normalize model origin and forward/up orientation." }),
+  Object.freeze({ operation: "optimize-textures", required: true, description: "Validate and size texture assets for runtime budgets." }),
+  Object.freeze({ operation: "generate-lod", required: true, description: "Generate LOD artifacts or explicit LOD placeholders." }),
+  Object.freeze({ operation: "generate-collision-proxy", required: true, description: "Generate collision and interaction proxy artifacts." }),
+  Object.freeze({ operation: "package-runtime", required: true, description: "Assemble immutable runtime package and manifest inputs." }),
+]);
+
+export function createDefaultProcessingPlan(assetId: string): AssetProcessingPlan {
+  if (!isProcessingAssetId(assetId)) {
+    throw new TypeError("Default processing asset ID is invalid.");
+  }
   return Object.freeze({
     assetId,
     targetRuntime: "gpu-shared",
-    steps,
+    steps: DEFAULT_PROCESSING_STEPS,
   });
 }
 
@@ -774,7 +781,7 @@ export function createModelConversionProcessingPlan(
   } catch {
     throw new TypeError("Model conversion asset ID is invalid.");
   }
-  if (typeof assetId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(assetId)) {
+  if (!isProcessingAssetId(assetId)) {
     throw new TypeError("Model conversion asset ID is invalid.");
   }
   if (!(MODEL_SOURCE_FORMATS as readonly string[]).includes(input.sourceFormat)) {
