@@ -257,6 +257,31 @@ describe("asset processing", () => {
     });
   });
 
+  it("rejects malformed default plan IDs without coercion", () => {
+    let calls = 0;
+    const coercible = { toString() { calls++; return "asset"; } };
+    for (const id of ["Bad ID", "", "-asset", "A".repeat(129), null, 42, ["asset"], coercible]) {
+      expect(() => createDefaultProcessingPlan(id as string)).toThrow(TypeError);
+    }
+    expect(calls).toBe(0);
+  });
+
+  it("preserves valid default plan IDs at the conversion planner boundaries", () => {
+    for (const id of ["0", "Asset:Model_1.0-2", "A".repeat(128)]) {
+      expect(createDefaultProcessingPlan(id).assetId).toBe(id);
+    }
+  });
+
+  it("prevents consumers from changing any default processing step", () => {
+    const plan = createDefaultProcessingPlan("asset");
+    for (const step of plan.steps) {
+      expect(Object.isFrozen(step)).toBe(true);
+      expect(Reflect.set(step, "required", false)).toBe(false);
+    }
+    expect(plan.steps.every((step) => step.required)).toBe(true);
+    expect(createDefaultProcessingPlan("asset").steps).toEqual(plan.steps);
+  });
+
   it("creates a complete default processing plan", () => {
     const plan = createDefaultProcessingPlan("eames-lounge-chair-ottoman");
     expect(plan.steps.map((step) => step.operation)).toEqual(ASSET_PROCESSING_OPERATIONS);
